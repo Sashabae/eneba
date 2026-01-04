@@ -2,8 +2,7 @@
 
 This project is a mock version of Eneba, created as a homework assignment for a job application. It demonstrates a functional frontend and backend with features like listing games, search, pagination, and serving images.
 
-![eneba website mock](image.png)
-
+![eneba website mock](image-1.png)
 ## Deployment
 
 Configure Postgres database in `.env`, there's `env-example` file in both folders `backend` and `frontend`.

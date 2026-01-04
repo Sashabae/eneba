@@ -8,6 +8,15 @@ exports.getAllGames = async ({ limit = 10, offset = 0, search = "" } = {}) => {
 
   const qSearch = `%${search}%`;
 
+  // Total count
+  const totalRows = await sql`
+    SELECT COUNT(*)::int AS total_count
+    FROM games
+    WHERE ${search ? sql`name ILIKE ${qSearch}` : sql`TRUE`}
+  `;
+  const totalCount = totalRows[0]?.total_count || 0;
+
+  // Paginated rows
   const rows = await sql`
     SELECT
       id,
@@ -18,18 +27,13 @@ exports.getAllGames = async ({ limit = 10, offset = 0, search = "" } = {}) => {
       cashback,
       favorites_count,
       image,
-      app,
-      COUNT(*) OVER()::int AS total_count
+      app
     FROM games
-    WHERE ${search} = '' OR name ILIKE ${qSearch}
+    WHERE ${search ? sql`name ILIKE ${qSearch}` : sql`TRUE`}
     ORDER BY id
     LIMIT ${limit}
     OFFSET ${offset}
   `;
 
-  const total = rows.length ? rows[0].total_count : 0;
-
-  const games = rows.map(({ total_count, ...rest }) => rest);
-
-  return { games, total };
+  return { games: rows, totalCount };
 };
